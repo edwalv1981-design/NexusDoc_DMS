@@ -3,115 +3,101 @@
 const puppeteer = require('puppeteer');
 const fs = require('fs');
 const path = require('path');
-const { getFondosPdfDict, normalizeLanguage } = require('./fondosPdfI18n');
-const { esc, fmtDate, kvRow, buildFundsChecksHtml } = require('../utils/kycHtmlPdfShared');
+const { normalizeLanguage } = require('./fondosPdfI18n');
+const { esc, fmtDate } = require('../utils/kycHtmlPdfShared');
 
-const FUNDS_KEYS = [
-  { key: 'Bienes personales', labelKey: 'fundsBienes' },
-  { key: 'Inversiones Financieras', labelKey: 'fundsInversiones' },
-  { key: 'Negocios', labelKey: 'fundsNegocios' },
-  { key: 'Prestamos', labelKey: 'fundsPrestamos' },
-  { key: 'Herencia o Fondo Fiduciario', labelKey: 'fundsHerencia' },
+/**
+ * Opciones de origen de fondos del formato 2026 (Source of Funds / Accounting records).
+ * El formulario del cliente guarda los nombres largos ("Bienes personales") y el del
+ * administrador los cortos ("bienes"): ambos se reconocen para que ningún trámite pierda sus marcas.
+ */
+const FUNDS_OPTIONS = [
+  { aliases: ['bienes', 'bienes personales'], label: 'Personal Assets / Bienes personales' },
+  { aliases: ['inversiones', 'inversiones financieras'], label: 'Financial Investments / Inversiones Financieras' },
+  { aliases: ['negocios'], label: 'Business / Negocios' },
+  { aliases: ['prestamos', 'préstamos'], label: 'Loans / Préstamos' },
+  { aliases: ['herencia', 'herencia o fondo fiduciario'], label: 'Inheritance or Trust Funds / Herencia o Fondo Fiduciario' },
+];
+/** Opción del formato anterior: solo se imprime si un trámite antiguo la tenía marcada. */
+const LEGACY_FUNDS_OPTIONS = [
+  { aliases: ['otras', 'otras formas de ingresos', 'otras formas de ingreso'], label: 'Other forms of income / Otras formas de ingresos' },
 ];
 
 function toDataUri(filePath) {
   const ext = String(path.extname(filePath) || '').toLowerCase();
-  const mimeMap = {
-    '.png': 'image/png',
-    '.jpg': 'image/jpeg',
-    '.jpeg': 'image/jpeg',
-    '.webp': 'image/webp',
-    '.svg': 'image/svg+xml',
-  };
+  const mimeMap = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
   const mime = mimeMap[ext];
   if (!mime) return '';
   return `data:${mime};base64,${fs.readFileSync(filePath).toString('base64')}`;
 }
 
+const norm = (v) => String(v || '').trim().toLowerCase();
+
+function selectedFunds(data) {
+  return new Set((Array.isArray(data.fundsSource) ? data.fundsSource : []).map(norm));
+}
+
+function fundsLines(data) {
+  const sel = selectedFunds(data);
+  const isOn = (opt) => opt.aliases.some((a) => sel.has(a));
+  const opts = [...FUNDS_OPTIONS, ...LEGACY_FUNDS_OPTIONS.filter(isOn)];
+  return opts
+    .map((opt) => `<div class="chk-line"><span class="box${isOn(opt) ? ' on' : ''}"></span>${esc(opt.label)}</div>`)
+    .join('');
+}
+
+const v = (x) => esc(x == null ? '' : String(x));
+
+/**
+ * PDF fiel al formato "2026 Source of Funds & Accounting Records (Esp-Eng)": un solo documento
+ * bilingüe (inglés // español), igual para ambos idiomas de la aplicación.
+ */
 function buildFondosPdfInnerHtml(data = {}, options = {}) {
-  const lang = normalizeLanguage(options.language || data.language);
-  const t = getFondosPdfDict(lang);
-
-  const companyRows = [
-    kvRow(t.companyName, data.companyName),
-    kvRow(t.activities, data.activities),
-    kvRow(t.country, data.country),
-    kvRow(t.operatingAddress, data.operatingAddress),
-  ].join('');
-
-  const beneficiaryRows = [
-    kvRow(t.beneficiaryName, data.beneficiaryName),
-    kvRow(t.birthDate, fmtDate(data.birthDate)),
-    kvRow(t.birthPlace, data.birthPlace),
-    kvRow(t.address, data.address),
-  ].join('');
-
-  const custodyRows = [
-    kvRow(t.custodyName, data.custodyName),
-    kvRow(t.custodyPhone, data.custodyPhone),
-    kvRow(t.custodyEmail, data.custodyEmail),
-    kvRow(t.custodyAddress, data.custodyAddress),
-  ].join('');
-
-  const signatureRows = [
-    kvRow(t.fiscalYear, data.fiscalYear),
-    kvRow(t.signerName, data.signerName),
-    kvRow(t.date, fmtDate(data.date)),
-  ].join('');
-
+  void options; // mismo documento bilingüe para ES y EN
+  const row = (label, value) => `<tr><td class="lbl">${label}</td><td class="val">${value}</td></tr>`;
   return `
-    <header class="doc-header">
-      <h1>${esc(t.docTitle)}</h1>
-      <p class="subtitle">${esc(t.docSubtitle)}</p>
-    </header>
+    <div class="title">Source of Funds Declaration and Accounting records / Formulario de Declaración de Origen de Fondos y Registros Contables</div>
+    <div class="title-rule"></div>
 
-    <section class="card">
-      <h2>${esc(t.sectionCompany)}</h2>
-      <table class="kv-table"><tbody>${companyRows}</tbody></table>
-    </section>
+    <table class="grid main"><colgroup><col style="width:45.8%"/><col style="width:54.2%"/></colgroup><tbody>
+      ${row('Name of the company / Nombre de la Compañía:', v(data.companyName))}
+      ${row('Company’s activities // Actividades de la Compañía:', v(data.activities))}
+      ${row('Country where the activities are carry out // País(es) en el cual conduce sus actividades:', v(data.country))}
+      ${row('Name of the Beneficial Owner // Nombre del Beneficiario Final:', v(data.beneficiaryName))}
+      ${row('Date of Birth // Fecha de Nacimiento:', v(fmtDate(data.birthDate)))}
+      ${row('Place of Birth // Lugar de Nacimiento:', v(data.birthPlace))}
+      ${row('Address / Domicilio:', v(data.address))}
+    </tbody></table>
 
-    <section class="card">
-      <h2>${esc(t.sectionBeneficiary)}</h2>
-      <table class="kv-table"><tbody>${beneficiaryRows}</tbody></table>
-    </section>
+    <div class="sec">1. Source of Funds and status</div>
+    <p class="txt">The origin of the money used for the formation of this Company // Foundation comes from:// El origen del dinero utilizado para la formación de esta Compañía // Fundacion proviene de:</p>
+    <div class="funds">${fundsLines(data)}</div>
+    <div class="specify">Please specify / favor especificar:</div>
+    <div class="specify-val">${v(data.fundsOther)}</div>
 
-    <section class="card">
-      <h2>${esc(t.sectionFunds)}</h2>
-      <div class="funds-block">
-        <div class="funds-title">${esc(t.fundsSource)}</div>
-        <p class="declaration-es" style="margin-bottom:8px;">${esc(t.fundsSourceDesc)}</p>
-        ${buildFundsChecksHtml(FUNDS_KEYS, data, t)}
-      </div>
-      <table class="kv-table"><tbody>${kvRow(t.fundsOther, data.fundsOther)}</tbody></table>
-    </section>
+    <div class="sec sec2">2. Accounting records Custody Information // Custodia de los Registros Contables</div>
+    <p class="txt">According to Law 52 of October 27, 2016 "Which establishes the obligation to maintain accounting records for certain legal persons and dictates other provisions," the person responsible for the custody of accounting records and supporting documentation of the Company is / De acuerdo a la Ley 52 del 27 de octubre de 2016 “Que establece la obligación de mantener registros contables para determindas personas jurídicas y dicta otras disposiciones,” la persona encargada de la custodia de los registros contables y documentación de respaldo de la Compañía es:</p>
 
-    <section class="card">
-      <h2>${esc(t.sectionCustody)}</h2>
-      <div style="padding:10px 12px 0 12px;"><p class="declaration-es">${esc(t.custodyDesc)}</p></div>
-      <table class="kv-table"><tbody>${custodyRows}</tbody></table>
-      <div style="padding:0 12px 10px 12px;"><p class="declaration-es">${esc(t.custodyAddressDesc)}</p></div>
-    </section>
+    <table class="grid custody"><colgroup><col style="width:50.1%"/><col style="width:49.9%"/></colgroup><tbody>
+      ${row('Name // Nombre:', v(data.custodyName))}
+      ${row('Telephone // Teléfono:', v(data.custodyPhone))}
+      ${row('Email // Correo Electrónico:', v(data.custodyEmail))}
+    </tbody></table>
 
-    <section class="card declaration">
-      <h2>${esc(t.sectionSignature)}</h2>
-      <table class="kv-table"><tbody>${signatureRows}</tbody></table>
-    </section>
+    <p class="txt b">That such accounting records and supporting documents are maintained in custody at the following address: // Que dichos registros contables y documentos de respaldo se mantienen bajo custodia en la siguiente dirección:</p>
 
-    <section class="card declaration-text">
-      <p class="declaration-es">${esc(t.declarationText)}</p>
-    </section>
+    <table class="grid addr"><colgroup><col style="width:14.7%"/><col style="width:85.3%"/></colgroup><tbody>
+      ${row('Address', v(data.custodyAddress))}
+    </tbody></table>
 
-    <section class="card signature-section">
-      <div class="signature-block">
-        <div class="signature-label">${esc(t.signatureLabel)}:</div>
-        <div class="signature-line"></div>
-      </div>
-      <div class="signature-info">
-        <div><strong>${esc(t.signerName)}:</strong> ${esc(data.signerName || '')}</div>
-        <div><strong>${esc(t.date)}:</strong> ${esc(fmtDate(data.date))}</div>
-      </div>
-    </section>
-  `;
+    <div class="page2">
+      <p class="decl">I/We declare that the origin of funds and goods linked to the services provided by the firm and its associates derive from legitimate sources and without criminal origin. I/We also confirm that the information provided above is true, and that you are authorized to provide any information for due diligence purposes to regulatory entities if required by them. We also agree to notify you regarding any changes in the information previously provided.</p>
+      <p class="decl">Yo/ Nosotros declaro/declaramos que el origen de los fondos y bienes vinculados a los servicios prestados por La firma y sus afiliados derivan de fuentes legitimas y sin origen criminal. También confirmo/confirmamos que la información antes proporcionada es veraz, y que ustedes están autorizados a aportar cualquier información por propósitos de debida diligencia a las entidades reguladoras de ser requerida por ellos. Nosotros también acordamos notificarles respecto a cualquier cambio en la información antes proporcionada.</p>
+      <div class="sig sig-first"><span class="sig-lbl">Signature // Firma&nbsp;&nbsp;&nbsp;:</span><span class="sig-val"></span></div>
+      <div class="sig"><span class="sig-lbl">Name // Nombre:</span><span class="sig-val">${v(data.signerName)}</span></div>
+      <div class="sig"><span class="sig-lbl">Date // Fecha:</span><span class="sig-val">${v(fmtDate(data.date))}</span></div>
+    </div>
+  `.replace(/\n\s*\n/g, '\n');
 }
 
 class FondosHtmlPdfService {
@@ -131,31 +117,37 @@ class FondosHtmlPdfService {
 <head>
   <meta charset="utf-8" />
   <style>
-    @page { size: A4; }
+    @page { size: Letter; }
     * { box-sizing: border-box; }
-    body { font-family: Arial, Helvetica, sans-serif; font-size: 11px; color: #0f172a; margin: 0; padding: 0; }
-    .doc-header { text-align: center; margin-bottom: 16px; border-bottom: 2px solid #0891b2; padding-bottom: 10px; }
-    .doc-header h1 { margin: 0 0 4px; font-size: 14px; color: #0e7490; }
-    .subtitle { margin: 0; font-size: 10px; color: #64748b; }
-    .card { border: 1px solid #7dd3fc; margin: 10px 0; page-break-inside: avoid; }
-    .card h2 { margin: 0; background: #0891b2; color: #fff; padding: 6px 10px; font-size: 12px; }
-    .kv-table { width: 100%; border-collapse: collapse; }
-    .kv-table td { border: 1px solid #bae6fd; padding: 5px 8px; vertical-align: top; }
-    .kv-label { width: 38%; font-weight: 700; background: #f0f9ff; color: #334155; }
-    .funds-block { padding: 10px 12px; border-bottom: 1px solid #bae6fd; }
-    .funds-title { font-weight: 700; margin-bottom: 6px; color: #334155; }
-    .chk-line { margin: 4px 0; }
-    .chk { font-family: monospace; font-weight: 700; }
-    .declaration { margin-top: 12px; }
-    .declaration-text { padding: 12px; }
-    .declaration-en { margin: 0 0 8px; font-size: 10px; line-height: 1.4; color: #334155; }
-    .declaration-es { margin: 0; font-size: 10px; line-height: 1.4; color: #334155; }
-    .signature-section { padding: 12px; }
-    .signature-block { margin-bottom: 12px; }
-    .signature-label { font-weight: 700; margin-bottom: 4px; color: #334155; }
-    .signature-line { border-bottom: 1px solid #334155; height: 30px; }
-    .signature-info { font-size: 10px; color: #334155; }
-    .signature-info div { margin: 4px 0; }
+    /* Formato original: Arial (Liberation Sans en el servidor), título 14 pt, etiquetas 10 pt negrita cursiva. */
+    body { font-family: Arial, 'Liberation Sans', Helvetica, sans-serif; font-size: 10pt; line-height: 1.15; color: #000; margin: 0; padding: 0; }
+    .title { font-weight: 700; font-size: 14pt; text-align: center; line-height: 1.15; margin: 0 14pt; }
+    .title-rule { border-top: 1.5pt solid #000; margin: 3pt 5pt 18pt 6pt; }
+    .grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .grid td { border: 0.75pt solid #000; padding: 0.5pt 5pt; vertical-align: top; }
+    .grid .lbl { font-weight: 700; font-style: italic; }
+    .main td { height: 23.5pt; }
+    .main tr:nth-child(n+5) td { height: 12.5pt; }
+    .sec { font-weight: 700; font-style: italic; margin: 15pt 0 0 6pt; }
+    .sec2 { margin-top: 22pt; }
+    .txt { margin: 14pt 0 0 6pt; line-height: 1.17; }
+    .txt.b { font-weight: 700; margin: 15pt 0 9pt 6pt; }
+    .funds { margin: 12pt 0 0 10pt; }
+    .chk-line { line-height: 1.15; }
+    .box { display: inline-block; width: 8pt; height: 8pt; border: 0.75pt solid #000; margin-right: 3pt; vertical-align: -0.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .box.on { background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path d='M1 1L7 7M7 1L1 7' stroke='%23000' stroke-width='1.2' stroke-linecap='round'/></svg>") center / 100% 100% no-repeat; }
+    .specify { font-style: italic; margin: 15pt 0 0 6pt; }
+    .specify-val { margin: 3pt 0 0 6pt; min-height: 12pt; white-space: pre-wrap; }
+    .custody { margin-top: 18pt; }
+    .custody td { height: 14.5pt; }
+    .addr td { height: 15pt; }
+    .page2 { page-break-before: always; break-before: page; padding: 0 0 0 6pt; }
+    .page2 .decl { margin-right: 12pt; }
+    .decl { font-style: italic; margin: 0 0 13pt; line-height: 1.17; }
+    .sig { display: flex; align-items: flex-end; border-bottom: 0.75pt solid #000; margin-right: 0; height: 27pt; padding-bottom: 2pt; }
+    .sig-first { margin-top: 48pt; height: 38pt; }
+    .sig-lbl { white-space: nowrap; }
+    .sig-val { margin-left: 8pt; }
   </style>
 </head>
 <body>${inner}</body>
@@ -169,16 +161,17 @@ class FondosHtmlPdfService {
       await page.setViewport({ width: 794, height: 1123, deviceScaleFactor: 1 });
       await page.setContent(html, { waitUntil: 'domcontentloaded', timeout: 60000 });
 
+      // Logo centrado arriba en cada página, como el formato original (108 x 33 pt a 36 pt del borde).
       const headerTemplate = logoDataUri
-        ? `<div style="font-size:10px;width:100%;padding:6px 14mm 0 14mm;text-align:left;"><img src="${logoDataUri}" style="height:36px;width:auto;display:block;" /></div>`
+        ? `<div style="width:100%;text-align:center;padding-top:30pt;margin:0;"><img src="${logoDataUri}" style="width:108pt;height:auto;display:inline-block;" /></div>`
         : '<div style="font-size:1px;">&nbsp;</div>';
       const footerTemplate = '<div style="font-size:1px;">&nbsp;</div>';
 
       const pdfBytes = await page.pdf({
-        format: 'A4',
+        format: 'Letter',
         printBackground: true,
         scale: 1,
-        margin: { top: '20mm', bottom: '12mm', left: '14mm', right: '14mm' },
+        margin: { top: '1.48in', bottom: '0.5in', left: '0.917in', right: '0.764in' },
         displayHeaderFooter: true,
         headerTemplate,
         footerTemplate,

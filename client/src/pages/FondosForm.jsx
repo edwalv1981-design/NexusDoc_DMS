@@ -16,7 +16,6 @@ const FIELD_LABELS = {
     companyName: 'Nombre de la Compañía',
     activities: 'Objeto Social / Actividades',
     country: 'País / Jurisdicción',
-    operatingAddress: 'Dirección de Operaciones',
     beneficiaryName: 'Nombre del Beneficiario Final',
     birthDate: 'Fecha de Nacimiento',
     birthPlace: 'Lugar de Nacimiento',
@@ -26,7 +25,6 @@ const FIELD_LABELS = {
     custodyPhone: 'Teléfono del Custodio',
     custodyEmail: 'Correo del Custodio',
     custodyAddress: 'Dirección del Custodio',
-    fiscalYear: 'Año Fiscal / Periodo',
     signerName: 'Nombre del Declarante / Firmante',
     date: 'Fecha de la Declaración'
 };
@@ -175,7 +173,6 @@ const FondosForm = ({ embedded = false, initialData, onSave, saving = false, rea
             if (!formData.companyName) errors.push('companyName');
             if (!formData.activities) errors.push('activities');
             if (!formData.country) errors.push('country');
-            if (!formData.operatingAddress) errors.push('operatingAddress');
             if (!formData.beneficiaryName) errors.push('beneficiaryName');
             if (!formData.birthDate) errors.push('birthDate');
             if (!formData.birthPlace) errors.push('birthPlace');
@@ -368,11 +365,6 @@ const FondosForm = ({ embedded = false, initialData, onSave, saving = false, rea
                                 <input className="corporate-input" style={{...getErrorStyle('country'), ...getFieldErrorStyle('country')}} autoComplete="off" value={formData.country} onChange={e => { setFormData({...formData, country: e.target.value}); if (e.target.value) setValidationErrors(prev => prev.filter(err => err !== 'country')); handleFieldChange('country', e.target.value); }} onBlur={() => handleFieldBlur('country')} />
                                 {renderFieldError('country')}
                             </div>
-                            <div>
-                                <label style={labelStyle}>{t('fondos.operatingAddress')}</label>
-                                <input className="corporate-input" style={{...getErrorStyle('operatingAddress'), ...getFieldErrorStyle('operatingAddress')}} autoComplete="off" value={formData.operatingAddress} onChange={e => { setFormData({...formData, operatingAddress: e.target.value}); if (e.target.value) setValidationErrors(prev => prev.filter(err => err !== 'operatingAddress')); handleFieldChange('operatingAddress', e.target.value); }} onBlur={() => handleFieldBlur('operatingAddress')} placeholder={t('fondos.operatingAddressPlaceholder') || ''} />
-                                {renderFieldError('operatingAddress')}
-                            </div>
                             <PersonSelector
                                 people={extractRegisteredPeople(formData)}
                                 onSelectPerson={(person) => {
@@ -466,7 +458,7 @@ const FondosForm = ({ embedded = false, initialData, onSave, saving = false, rea
                         <div style={{ background: validationErrors.includes('fundsSource') ? '#fef2f2' : '#f8fafc', padding: '16px', borderRadius: '6px', border: validationErrors.includes('fundsSource') ? '2px solid #dc2626' : '1px solid #e2e8f0', marginBottom: '12px', boxShadow: validationErrors.includes('fundsSource') ? '0 0 0 4px rgba(220,38,38,0.18)' : 'none' }}>
                             <p style={{ fontSize: '12px', fontWeight: 700, color: validationErrors.includes('fundsSource') ? '#dc2626' : '#64748b', marginBottom: '10px' }}>{t('fondos.fundsInstructions')}</p>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                                {['bienes', 'inversiones', 'negocios', 'prestamos', 'herencia', 'otras'].map(fKey => (
+                                {['bienes', 'inversiones', 'negocios', 'prestamos', 'herencia', ...(formData.fundsSource.includes('otras') ? ['otras'] : [])].map(fKey => (
                                     <label key={fKey} style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', padding: '6px 10px', borderRadius: '4px', border: formData.fundsSource.includes(fKey) ? `1px solid ${PRIMARY_COLOR}` : '1px solid transparent', background: formData.fundsSource.includes(fKey) ? `${PRIMARY_COLOR}06` : 'transparent', transition: '0.15s' }}>
                                         <input type="checkbox" checked={formData.fundsSource.includes(fKey)} onChange={() => toggleFund(fKey)} style={{ width: '15px', height: '15px', accentColor: PRIMARY_COLOR }} />
                                         <span style={{ fontSize: '13px', fontWeight: formData.fundsSource.includes(fKey) ? 700 : 500, color: '#1e293b' }}>{t(`fondos.sources.${fKey}`)}</span>
@@ -530,18 +522,11 @@ const FondosForm = ({ embedded = false, initialData, onSave, saving = false, rea
                                     {renderFieldError('custodyEmail')}
                                 </div>
                             </div>
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                                 <div>
                                     <label style={labelStyle}>{t('fondos.custodyAddress')}</label>
                                     <input className="corporate-input" style={{...getErrorStyle('custodyAddress'), ...getFieldErrorStyle('custodyAddress')}} autoComplete="off" value={formData.custodyAddress} onChange={e => { setFormData(prev => ({...prev, custodyAddress: e.target.value})); if (e.target.value) setValidationErrors(prev => prev.filter(err => err !== 'custodyAddress')); handleFieldChange('custodyAddress', e.target.value); }} onBlur={() => handleFieldBlur('custodyAddress')} />
                                     {renderFieldError('custodyAddress')}
                                 </div>
-                                <div>
-                                    <label style={labelStyle}>{t('fondos.fiscalYear')}</label>
-                                    <input className="corporate-input" style={{...getErrorStyle('fiscalYear'), ...getFieldErrorStyle('fiscalYear')}} autoComplete="off" value={formData.fiscalYear} onChange={e => { setFormData(prev => ({...prev, fiscalYear: e.target.value})); if (e.target.value) setValidationErrors(prev => prev.filter(err => err !== 'fiscalYear')); handleFieldChange('fiscalYear', e.target.value); }} onBlur={() => handleFieldBlur('fiscalYear')} placeholder={t('fondos.fiscalYearPlaceholder') || ''} />
-                                    {renderFieldError('fiscalYear')}
-                                </div>
-                            </div>
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                                 <div>
                                     <label style={labelStyle}>{t('fondos.signerName')}</label>
