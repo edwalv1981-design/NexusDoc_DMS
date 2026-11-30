@@ -27,6 +27,7 @@ import {
 import { validateField, validateFields } from '../utils/fieldValidators';
 import { withProgress, lastAdminEdit } from '../utils/formProgress';
 import { describeForm, matchesSearch } from '../utils/formIdentity';
+import { FondosGuideBox, fondosGuide } from '../components/FondosGuideTexts';
 
 const ClientDashboard = () => {
     const navigate = useNavigate();
@@ -834,7 +835,7 @@ const ClientDashboard = () => {
                             )}
                             {step === 2 && (
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-                                    <h3>{t('fondos.fundsSourceTitle')}</h3>
+                                    <FondosGuideBox title={fondosGuide(lang).sec1Title} text={fondosGuide(lang).sec1Text} />
                                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                                         {[
                                             { key: 'Bienes personales', label: t('fondos.sources.bienes') },
@@ -860,12 +861,15 @@ const ClientDashboard = () => {
                             )}
                             {step === 3 && (
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                                    <FondosGuideBox title={fondosGuide(lang).sec2Title} text={fondosGuide(lang).law52} />
                                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18 }}>
                                         <div className="field-group"><label>{t('fondos.custodyName')}</label><input className="input-expert" style={getFieldErrorStyle('custodyName')} value={formData.custodyName} onChange={e => { setFormData(prev => ({...prev, custodyName: e.target.value})); handleFieldChange('custodyName', e.target.value); }} onBlur={() => handleFieldBlur('custodyName')} required />{fieldErrors.custodyName && <span style={{ fontSize: '10px', color: '#ef4444', fontWeight: 600 }}>{fieldErrors.custodyName}</span>}</div>
                                         <div className="field-group"><label>{t('fondos.custodyPhone')}</label><input type="text" className="input-expert" style={getFieldErrorStyle('custodyPhone')} value={formData.custodyPhone} onChange={e => { setFormData({...formData, custodyPhone: e.target.value.replace(/\D/g,'')}); handleFieldChange('custodyPhone', e.target.value.replace(/\D/g,'')); }} onBlur={() => handleFieldBlur('custodyPhone')} required />{fieldErrors.custodyPhone && <span style={{ fontSize: '10px', color: '#ef4444', fontWeight: 600 }}>{fieldErrors.custodyPhone}</span>}</div>
                                     </div>
                                     <div className="field-group"><label>{t('fondos.custodyEmail')}</label><input type="email" className="input-expert" style={getFieldErrorStyle('custodyEmail')} value={formData.custodyEmail} onChange={e => { setFormData({...formData, custodyEmail: e.target.value}); handleFieldChange('custodyEmail', e.target.value); }} onBlur={() => handleFieldBlur('custodyEmail')} required placeholder="ejemplo@correo.com" />{fieldErrors.custodyEmail && <span style={{ fontSize: '10px', color: '#ef4444', fontWeight: 600 }}>{fieldErrors.custodyEmail}</span>}</div>
+                                    <FondosGuideBox text={fondosGuide(lang).custodyAddressIntro} bold />
                                     <div className="field-group"><label>{t('fondos.custodyAddress')}</label><input className="input-expert" style={getFieldErrorStyle('custodyAddress')} value={formData.custodyAddress} onChange={e => { setFormData(prev => ({...prev, custodyAddress: e.target.value})); handleFieldChange('custodyAddress', e.target.value); }} onBlur={() => handleFieldBlur('custodyAddress')} required />{fieldErrors.custodyAddress && <span style={{ fontSize: '10px', color: '#ef4444', fontWeight: 600 }}>{fieldErrors.custodyAddress}</span>}</div>
+                                    <FondosGuideBox text={fondosGuide(lang).declaration} italic />
                                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18 }}>
                                         <div className="field-group"><label>{t('fondos.signerName')}</label><input className="input-expert" style={getFieldErrorStyle('signerName')} value={formData.signerName} onChange={e => { setFormData({...formData, signerName: e.target.value}); handleFieldChange('signerName', e.target.value); }} onBlur={() => handleFieldBlur('signerName')} required />{fieldErrors.signerName && <span style={{ fontSize: '10px', color: '#ef4444', fontWeight: 600 }}>{fieldErrors.signerName}</span>}</div>
                                         <div className="field-group"><label>{t('fondos.date')}</label><input type="date" className="input-expert" style={getFieldErrorStyle('date')} value={formData.date} onChange={e => { setFormData({...formData, date: e.target.value}); handleFieldChange('date', e.target.value); }} onBlur={() => handleFieldBlur('date')} required />{fieldErrors.date && <span style={{ fontSize: '10px', color: '#ef4444', fontWeight: 600 }}>{fieldErrors.date}</span>}</div>

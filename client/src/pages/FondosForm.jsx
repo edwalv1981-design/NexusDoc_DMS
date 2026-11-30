@@ -4,7 +4,8 @@ import {
     ChevronLeft, ChevronRight, Check, Save, 
     FileCheck, Trash2, X, Building, Wallet, Shield, AlertCircle 
 } from 'lucide-react';
-import { useT } from '../i18n';
+import { useT, useLang } from '../i18n';
+import { FondosGuideBox, fondosGuide } from '../components/FondosGuideTexts';
 import API_BASE_URL from '../config';
 import { extractRegisteredPeople } from '../utils/personExtractor';
 import PersonSelector from '../components/common/PersonSelector';
@@ -38,6 +39,8 @@ const FondosForm = ({ embedded = false, initialData, onSave, saving = false, rea
     const navigate = useNavigate();
     const location = useLocation();
     const t = useT();
+    const { lang } = useLang();
+    const guide = fondosGuide(lang);
     const queryParams = new URLSearchParams(location.search);
     const editId = queryParams.get('id');
 
@@ -455,6 +458,8 @@ const FondosForm = ({ embedded = false, initialData, onSave, saving = false, rea
                         
                         {renderValidationBanner()}
 
+                        <FondosGuideBox title={guide.sec1Title} text={guide.sec1Text} style={{ marginBottom: '12px' }} />
+
                         <div style={{ background: validationErrors.includes('fundsSource') ? '#fef2f2' : '#f8fafc', padding: '16px', borderRadius: '6px', border: validationErrors.includes('fundsSource') ? '2px solid #dc2626' : '1px solid #e2e8f0', marginBottom: '12px', boxShadow: validationErrors.includes('fundsSource') ? '0 0 0 4px rgba(220,38,38,0.18)' : 'none' }}>
                             <p style={{ fontSize: '12px', fontWeight: 700, color: validationErrors.includes('fundsSource') ? '#dc2626' : '#64748b', marginBottom: '10px' }}>{t('fondos.fundsInstructions')}</p>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -493,6 +498,7 @@ const FondosForm = ({ embedded = false, initialData, onSave, saving = false, rea
                         {renderValidationBanner()}
 
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                            <FondosGuideBox title={guide.sec2Title} text={guide.law52} />
                             <div>
                                 <label style={labelStyle}>{t('fondos.custodyName')}</label>
                                 <input 
@@ -522,11 +528,13 @@ const FondosForm = ({ embedded = false, initialData, onSave, saving = false, rea
                                     {renderFieldError('custodyEmail')}
                                 </div>
                             </div>
+                                <FondosGuideBox text={guide.custodyAddressIntro} bold />
                                 <div>
                                     <label style={labelStyle}>{t('fondos.custodyAddress')}</label>
                                     <input className="corporate-input" style={{...getErrorStyle('custodyAddress'), ...getFieldErrorStyle('custodyAddress')}} autoComplete="off" value={formData.custodyAddress} onChange={e => { setFormData(prev => ({...prev, custodyAddress: e.target.value})); if (e.target.value) setValidationErrors(prev => prev.filter(err => err !== 'custodyAddress')); handleFieldChange('custodyAddress', e.target.value); }} onBlur={() => handleFieldBlur('custodyAddress')} />
                                     {renderFieldError('custodyAddress')}
                                 </div>
+                            <FondosGuideBox text={guide.declaration} italic />
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                                 <div>
                                     <label style={labelStyle}>{t('fondos.signerName')}</label>
@@ -586,13 +594,13 @@ const FondosForm = ({ embedded = false, initialData, onSave, saving = false, rea
                 
                 <div className="standard-step-header">
                     <span className="standard-step-title">
-                        {step === 1 && `I. Identificación Corporativa`}
-                        {step === 2 && `II. Declaración de Origen de Fondos`}
-                        {step === 3 && `III. Registro y Responsabilidades`}
-                        {step === 4 && `IV. Validación Completa`}
+                        {step === 1 && `I. ${t('fondos.step1')}`}
+                        {step === 2 && `II. ${t('fondos.step2')}`}
+                        {step === 3 && `III. ${t('fondos.step3')}`}
+                        {step === 4 && (lang === 'en' ? 'IV. Validation complete' : 'IV. Validación completa')}
                     </span>
                     <span className="standard-step-badge">
-                        PASO {step} DE 3
+                        {lang === 'en' ? `STEP ${step} OF 3` : `PASO ${step} DE 3`}
                     </span>
                 </div>
 
