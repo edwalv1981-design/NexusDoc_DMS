@@ -1,3 +1,4 @@
+const { showPdfLogo } = require('../config/pdfBranding');
 const puppeteer = require('puppeteer');
 const corporacionLayoutGuard = require('./corporacionLayoutGuard');
 const corporacionPdfI18n = require('./corporacionPdfI18n');
@@ -299,7 +300,7 @@ class CorporacionHtmlPdfService {
 
       let logoDataUri = '';
       const logoPath = path.join(rootDir, 'templates', 'logo_empresa.png');
-      if (fs.existsSync(logoPath)) {
+      if (showPdfLogo() && fs.existsSync(logoPath)) {
         logoDataUri = toDataUri(logoPath);
       }
 

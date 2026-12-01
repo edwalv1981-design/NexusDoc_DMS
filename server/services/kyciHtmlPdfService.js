@@ -1,4 +1,5 @@
 'use strict';
+const { showPdfLogo } = require('../config/pdfBranding');
 
 const puppeteer = require('puppeteer');
 const fs = require('fs');
@@ -212,7 +213,7 @@ class KyciHtmlPdfService {
       const rootDir = process.cwd().includes('server') ? path.join(process.cwd(), '..') : process.cwd();
       let logoDataUri = '';
       const logoPath = path.join(rootDir, 'templates', 'logo_empresa.png');
-      if (fs.existsSync(logoPath)) {
+      if (showPdfLogo() && fs.existsSync(logoPath)) {
         logoDataUri = toDataUri(logoPath);
       }
 

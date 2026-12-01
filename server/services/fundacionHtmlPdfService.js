@@ -1,3 +1,4 @@
+const { showPdfLogo } = require('../config/pdfBranding');
 const puppeteer = require('puppeteer');
 const fundacionLayoutGuard = require('./fundacionLayoutGuard');
 const fundacionPdfI18n = require('./fundacionPdfI18n');
@@ -353,7 +354,7 @@ class FundacionHtmlPdfService {
       const rootDir = process.cwd().includes('server') ? path.join(process.cwd(), '..') : process.cwd();
       let logoDataUri = '';
       const logoPath = path.join(rootDir, 'templates', 'logo_empresa.png');
-      if (fs.existsSync(logoPath)) logoDataUri = toDataUri(logoPath);
+      if (showPdfLogo() && fs.existsSync(logoPath)) logoDataUri = toDataUri(logoPath);
 
       // fundadores: ver getFounderRecords(data)
       const directors = getDirectors(data);

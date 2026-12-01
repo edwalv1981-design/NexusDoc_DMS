@@ -1,4 +1,5 @@
 'use strict';
+const { showPdfLogo } = require('../config/pdfBranding');
 
 const puppeteer = require('puppeteer');
 const fs = require('fs');
@@ -260,7 +261,7 @@ class KyceHtmlPdfService {
       const rootDir = process.cwd().includes('server') ? path.join(process.cwd(), '..') : process.cwd();
       let logoDataUri = '';
       const logoPath = path.join(rootDir, 'templates', 'logo_empresa.png');
-      if (fs.existsSync(logoPath)) {
+      if (showPdfLogo() && fs.existsSync(logoPath)) {
         logoDataUri = toDataUri(logoPath);
       }
 
@@ -277,7 +278,7 @@ class KyceHtmlPdfService {
     /* Plantilla original: Verdana 9 pt (DejaVu Sans en el servidor), títulos 11 pt, bordes morado oscuro #48207a, viñetas en flecha. */
     body { font-family: Verdana, 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif; font-size: 9pt; line-height: 1.3; color: #000; margin: 0; padding: 0; }
     .doc-header { display: flex; justify-content: space-between; align-items: flex-start; margin: 0 0 6pt; }
-    .doc-header .logo { padding-left: 42pt; padding-top: 7pt; }
+    .doc-header .logo { padding-left: 42pt; padding-top: 7pt; min-width: 150pt; min-height: 40pt; }
     .doc-header .logo img { width: 108pt; height: auto; display: block; }
     .doc-header .titles { text-align: right; }
     .doc-header .title { font-weight: 700; font-size: 11pt; line-height: 1.25; }
