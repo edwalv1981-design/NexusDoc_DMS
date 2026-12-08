@@ -78,9 +78,9 @@ describe('kyciMasterSpec (plantilla oficial)', () => {
     assert.ok(!miss.includes('certifiedDocs.w9'));
   });
 
-  it('documentos obligatorios: todos menos la referencia profesional; autorización de datos obligatoria', () => {
+  it('documentos obligatorios: todos menos CV y referencia profesional; autorización de datos obligatoria', () => {
     const miss = kyciMaster.missingFieldsForStep(4, { certifiedDocs: ['professionalReference'], declarationName: 'Ana', declarationDate: '2026-11-15' });
-    assert.deepEqual(miss, ['certifiedDocs.passport', 'certifiedDocs.idCopy', 'certifiedDocs.proofOfAddress', 'certifiedDocs.bankReference', 'certifiedDocs.cv', 'dataConsent']);
+    assert.deepEqual(miss, ['certifiedDocs.passport', 'certifiedDocs.idCopy', 'certifiedDocs.proofOfAddress', 'certifiedDocs.bankReference', 'dataConsent']);
   });
 
   it('formulario completo pasa la validación', () => {
