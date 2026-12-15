@@ -46,7 +46,7 @@ $env:SMOKE_TOKEN="tu-jwt"; npm run check:deploy:prod
 
 Timeout por petición: **15 s**.
 
-URL por defecto: `https://nexusdocdms-production.up.railway.app` (no confundir con `nexusducms` sin la **o** de *doc*).
+URL por defecto: `https://www.nexusdoc.online` (sitio vigente; la dirección antigua `nexusdocdms-production.up.railway.app` ya no se usa).
 
 ## Si algo falla (FALLO)
 
@@ -54,7 +54,7 @@ URL por defecto: `https://nexusdocdms-production.up.railway.app` (no confundir c
 2. **Logs del servicio:** Railway → proyecto → servicio NexusDoc_DMS → **Deployments** → último deploy → **View Logs**. Busca:
    - `SERVIDOR WEB ACTIVO EN PUERTO`
    - Errores de migración, `JWT_SECRET` ausente, o `Frontend no construido`
-3. **Dominio:** variable y enlaces deben usar `nexusdocdms-production.up.railway.app`.
+3. **Dominio:** variable y enlaces deben usar `www.nexusdoc.online`.
 4. **Redeploy manual** (breve):
    - Railway → servicio → **Deployments**
    - En el deploy fallido o anterior estable: **⋯** → **Redeploy**

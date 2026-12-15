@@ -2,7 +2,7 @@
 
 ## 1. Despliegue Obligatorio en Railway
 - Todo cambio o modificación realizada en el código (backend, frontend, base de datos, configuraciones, plantillas o scripts) debe ser desplegado inmediatamente en **Railway**.
-- Tras realizar los cambios en el repositorio, hacer `git commit` y `git push` a la rama principal (`main`) para disparar el build automático en Railway (`https://nexusdocdms-production.up.railway.app`).
+- Tras realizar los cambios en el repositorio, hacer `git commit` y `git push` a la rama principal (`main`) para disparar el build automático en Railway (sitio público: `https://www.nexusdoc.online`).
 - Verificar la salud de la aplicación post-despliegue mediante el checklist automático de smoke (`npm run check:deploy:prod` / `node scripts/deploy-smoke-check.mjs`).
 
 ## 2. No Romper la Funcionalidad Existente (Retrocompatibilidad Estricta)

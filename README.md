@@ -46,21 +46,21 @@ La app actualmente resuelve API de forma dinámica en `client/src/config.js`:
 
 `VITE_API_URL` puede existir en Railway, pero hoy no es requerida por el código actual.
 
-## URL pública (Railway)
+## URL pública
 
-Dominio correcto del servicio en producción (con **doc** en el nombre):
+Sitio vigente en producción:
 
-- **https://nexusdocdms-production.up.railway.app**
+- **https://www.nexusdoc.online**
 
-No uses `nexusducms-production` (falta la **o** de *doc*); ese hostname no corresponde a este proyecto y puede devolver 502 o error de DNS.
+La dirección antigua `nexusdocdms-production.up.railway.app` (dominio interno de Railway) ya no es la web del sistema: no usarla en enlaces, correos ni documentación. No confundir tampoco con `nexusducms-production` (falta la **o** de *doc*).
 
 Variable opcional para documentación / enlaces en correos:
 
-- `PUBLIC_DOMAIN=nexusdocdms-production.up.railway.app` (sin `https://`)
+- `APP_URL=https://www.nexusdoc.online` (enlace «Ingresar al Sistema» de los correos)
 
 ## Valores sugeridos para Railway
 
-- `CORS_ORIGINS=https://nexusdocdms-production.up.railway.app,http://localhost:5173`
+- `CORS_ORIGINS=https://www.nexusdoc.online,https://nexusdoc.online,http://localhost:5173`
 - `DB_SYNC_ALTER=false` (subir a `true` solo de forma temporal si necesitas sincronizar esquema)
 
 ## Migraciones (sequelize-cli)

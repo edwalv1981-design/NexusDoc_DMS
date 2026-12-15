@@ -3,7 +3,7 @@
 require('../server/utils/loadEnv').loadEnv();
 const { sendHtmlEmail } = require('../server/services/emailService');
 
-const DEFAULT_BASE = 'https://nexusdocdms-production.up.railway.app';
+const DEFAULT_BASE = 'https://www.nexusdoc.online';
 const TIMEOUT_MS = 15000;
 const RECIPIENTS = ['ptl.accounts@proton.me', 'edwinalvarezvivero@yahoo.com'];
 

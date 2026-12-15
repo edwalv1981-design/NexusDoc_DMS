@@ -30,6 +30,6 @@ echo [3/3] Enviando cambios a Railway (git push origin main)...
 
 echo.
 echo [LISTO] Cambios enviados a Railway.
-echo El contenedor se construira automaticamente en https://nexusdocdms-production.up.railway.app
+echo El contenedor se construira automaticamente en https://www.nexusdoc.online
 echo.
 pause

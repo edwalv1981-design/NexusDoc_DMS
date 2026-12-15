@@ -4,7 +4,7 @@
  * Uso: DEPLOY_URL o SMOKE_BASE_URL; opcional SMOKE_TOKEN para API autenticada.
  */
 
-const DEFAULT_BASE = 'https://nexusdocdms-production.up.railway.app';
+const DEFAULT_BASE = 'https://www.nexusdoc.online';
 const TIMEOUT_MS = 15_000;
 
 const baseUrl = (process.env.DEPLOY_URL || process.env.SMOKE_BASE_URL || DEFAULT_BASE).replace(

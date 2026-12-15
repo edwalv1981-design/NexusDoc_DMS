@@ -51,7 +51,7 @@ if errorlevel 1 (
 ) else (
     echo [ÉXITO] ¡Cambios enviados a GitHub correctamente!
     echo Railway iniciará el despliegue automático en 10-30 segundos.
-    echo Ingrese a https://nexusdocdms-production.up.railway.app para verificar.
+    echo Ingrese a https://www.nexusdoc.online para verificar.
 )
 
 echo.
