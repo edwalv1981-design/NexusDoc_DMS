@@ -177,8 +177,13 @@ const sendSecurityCode = async (toEmail, code) => {
     return await sendHtmlEmail(toEmail, 'Tu Código de Seguridad - NexusDoc DMS', html, text);
 };
 
+// Dirección pública del sistema para los enlaces de los correos.
+// Se toma de la variable APP_URL de Railway; si no existe, se usa el sitio vigente.
+const getLoginUrl = () => (process.env.APP_URL || 'https://www.nexusdoc.online').replace(/\/$/, '');
+
 const sendTemporaryPassword = async (toEmail, tempPassword) => {
     if (!hasEmailConfig()) return false;
+    const loginUrl = getLoginUrl();
 
     const html = `
         <!DOCTYPE html>
@@ -213,6 +218,11 @@ const sendTemporaryPassword = async (toEmail, tempPassword) => {
                                     <p style="margin: 0; font-size: 13px; color: #dc2626; font-weight: bold; line-height: 1.5;">
                                         ⚠️ Por razones de seguridad, te sugerimos actualizar tu contraseña inmediatamente después de iniciar sesión.
                                     </p>
+                                    <div style="text-align: center; margin: 28px 0 4px 0;">
+                                        <a href="${loginUrl}" target="_blank" style="display: inline-block; background-color: #0f766e; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-weight: 700; font-size: 14px;">
+                                            Ingresar al Sistema
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                             <tr>
@@ -227,7 +237,7 @@ const sendTemporaryPassword = async (toEmail, tempPassword) => {
         </body>
         </html>
     `;
-    const text = `NexusDoc DMS - Recuperación de Acceso\n\nSe ha generado una clave temporal: ${tempPassword}\n\nPor seguridad, actualiza tu contraseña al ingresar.`;
+    const text = `NexusDoc DMS - Recuperación de Acceso\n\nSe ha generado una clave temporal: ${tempPassword}\n\nPor seguridad, actualiza tu contraseña al ingresar.\n\nAcceso: ${loginUrl}`;
     
     return await sendHtmlEmail(toEmail, 'Tu Nueva Clave de Acceso - NexusDoc DMS', html, text);
 };
@@ -378,7 +388,7 @@ const sendAccountAuthorizedNotice = async (user) => {
     const toEmail = user.email;
     const name = user.name || 'Usuario';
     const uniqueCode = user.uniqueCode || 'N/A';
-    const loginUrl = (process.env.APP_URL || 'https://nexusdocdms-production.up.railway.app').replace(/\/$/, '');
+    const loginUrl = getLoginUrl();
 
     const html = `
         <!DOCTYPE html>
